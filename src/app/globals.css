@@ -2729,6 +2729,19 @@ button {
   margin: 0;
 }
 
+.auth-setup-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.auth-setup-logo img {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
 .auth-setup-notice .button {
   margin-top: 12px;
 }

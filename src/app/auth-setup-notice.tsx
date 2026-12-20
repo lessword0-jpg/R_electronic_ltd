@@ -1,14 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function AuthSetupNotice() {
   return (
     <main className="auth-page">
       <section className="auth-setup-notice">
+        <div className="auth-setup-logo">
+          <Image
+            src="/romeo-logo.png"
+            alt="Romeo Electronic Ltd"
+            width={132}
+            height={132}
+          />
+        </div>
         <p className="eyebrow">Account access</p>
-        <h1>Sign-in is not configured yet</h1>
+        <h1>Sorry, customer accounts are still under development.</h1>
         <p>
-          The storefront is available, but customer accounts need Clerk environment
-          variables. Follow the setup steps in the README.
+          You can still browse the storefront while we prepare account access.
         </p>
         <Link className="button button-primary" href="/">
           Return to the storefront
