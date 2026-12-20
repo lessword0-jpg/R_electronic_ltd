@@ -541,7 +541,7 @@ export default function Home() {
           <source src="/phone-repair.mp4" type="video/mp4" />
         </video>
         <div className="hero-visual" aria-label="Newest products rotating in a three-dimensional carousel">
-          <div className="orbit-note"><span className="orbit-note-line" />{t.orbit}</div>
+          <div className="orbit-note">{t.orbit}</div>
           <div className="orbit-glow" />
           <div className="carousel-stage">
             <div className="product-carousel">
@@ -568,8 +568,8 @@ export default function Home() {
         </div>
         <div className="hero-content">
           <div className="hero-actions">
-            <a className="button button-primary" href="#products">{t.shopNow}<Icon name="arrow" /></a>
-            <a className="button button-text" href="#request">{t.makeRequest}<span className="button-arrow">↗</span></a>
+            <a className="button button-primary" href="#products">{t.shopNow}</a>
+            <a className="button button-text" href="#request">{t.makeRequest}</a>
           </div>
         </div>
       </section>

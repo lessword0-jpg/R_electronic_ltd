@@ -379,11 +379,6 @@ button {
   background: transparent;
 }
 
-.button-arrow {
-  color: var(--blue);
-  font-size: 20px;
-}
-
 .hero-proof {
   display: flex;
   align-items: center;
@@ -548,11 +543,7 @@ button {
   letter-spacing: .17em;
 }
 
-.orbit-note-line {
-  width: 25px;
-  height: 1px;
-  background: #92a9d2;
-}
+
 
 
 .hero-star {
