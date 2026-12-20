@@ -2917,14 +2917,7 @@ button {
   }
 
   .product-hover-panel {
-    position: static;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: none;
-    border-top: 0;
-    border-radius: 0 0 16px 16px;
-    box-shadow: 0 8px 22px rgba(23, 33, 61, .045);
+    display: none;
   }
 }
 
