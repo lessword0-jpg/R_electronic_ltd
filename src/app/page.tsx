@@ -143,7 +143,6 @@ const words = {
     searchLabel: "Search products",
     account: "Your account",
     admin: "Admin",
-    catalogPreview: "Preview products are shown until the live catalog is connected.",
     catalogUnavailable: "The live catalog could not be loaded. Showing preview products.",
     shoppingBag: "Shopping bag",
   },
@@ -209,7 +208,6 @@ const words = {
     searchLabel: "Shakisha ibicuruzwa",
     account: "Konti yawe",
     admin: "Ubuyobozi",
-    catalogPreview: "Ibicuruzwa by'icyitegererezo biragaragara kugeza ububiko buhuye na sisitemu.",
     catalogUnavailable: "Ibicuruzwa byo kuri sisitemu ntibyafungutse. Haragaragara iby'icyitegererezo.",
     shoppingBag: "Ibicuruzwa wahisemo",
   },
@@ -596,9 +594,9 @@ export default function Home() {
           <div><span className="section-kicker">{t.productLabel}<span>.</span></span><h2>{t.productTitle}</h2></div>
           <p>{t.productBody}</p>
         </div>
-        {catalogStatus !== "live" && (
+        {catalogStatus === "unavailable" && (
           <p className="catalog-status" role="status">
-            {catalogStatus === "unavailable" ? t.catalogUnavailable : t.catalogPreview}
+            {t.catalogUnavailable}
           </p>
         )}
         <div className="product-toolbar">
