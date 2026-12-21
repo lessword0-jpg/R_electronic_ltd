@@ -74,11 +74,16 @@ separately as shown in `.env.example`.
    video URLs one per line. Direct `.mp4`, `.webm`, and `.ogg` links are shown
    with video controls in the product details. Select **Show this product in
    New Arrivals** to feature it in the storefront's New Arrivals carousel.
+   Product details include manual WhatsApp and email inquiry links. **Buy now**
+   displays an MTN USSD code and can open the phone dialer; customers must verify
+   and confirm the transfer themselves.
 4. Customers can submit their cart directly from the storefront after entering
    their name and phone number. This saves the order to Neon and displays an
-   order reference; WhatsApp and email remain optional ways to share the order
-   details afterward. Open `/admin/orders` to view the latest 100 online orders
-   and update each order's status.
+   order reference and a USSD code for the server-calculated total. The
+   confirmation includes WhatsApp and email links that open a pre-filled message
+   for the customer to send manually. Payments are not verified automatically.
+   Open `/admin/orders` to view the latest 100 online orders and update each
+   order's status.
 
 All other registered users are customers. They can register and sign in, but
 cannot access product administration or customer orders. Orders submitted only

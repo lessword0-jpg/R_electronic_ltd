@@ -2398,6 +2398,76 @@ button {
   background: #edf3ff;
 }
 
+.payment-ussd {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.payment-ussd > span {
+  color: #53617a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.payment-ussd code {
+  padding: 11px 12px;
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+  color: #1b2944;
+  background: #f5f7fb;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.payment-ussd .button,
+.order-payment .button {
+  justify-content: center;
+  text-decoration: none;
+}
+
+.payment-ussd p {
+  margin: 0;
+  color: #68758a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.order-payment {
+  display: grid;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid #2a374e;
+  border-radius: 12px;
+  background: #0b1220;
+}
+
+.order-payment > strong {
+  color: #f2f5fb;
+}
+
+.order-payment > span {
+  color: #c1ccdc;
+  font-size: 14px;
+}
+
+.order-payment code {
+  padding: 11px 12px;
+  border: 1px solid #2a3a54;
+  border-radius: 9px;
+  color: #f2f5fb;
+  background: #101828;
+  overflow-wrap: anywhere;
+}
+
+.order-payment p {
+  margin: 0;
+  color: #aab6c9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .product-modal .modal-close {
   z-index: 2;
   color: #24324c;
@@ -2485,6 +2555,21 @@ button {
   line-height: 1.6;
 }
 
+.product-contact-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.product-contact-actions .button {
+  min-height: 43px;
+  justify-content: center;
+  padding: 0 10px;
+  text-decoration: none;
+}
+
 .product-modal-price {
   margin-top: 20px;
   color: #1c3155;
@@ -2513,9 +2598,18 @@ button {
   color: #1b2944;
 }
 
-.add-cart-button {
+.product-purchase-actions {
   width: 100%;
-  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.product-purchase-actions .button {
+  min-height: 43px;
+  justify-content: center;
+  padding: 0 10px;
 }
 
 @media (max-width: 820px) {

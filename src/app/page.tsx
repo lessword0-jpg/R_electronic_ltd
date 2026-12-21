@@ -20,6 +20,7 @@ type CartLine = {
 
 type OrderConfirmation = {
   id: string;
+  totalAmount: number;
   message: string;
 };
 
@@ -123,8 +124,14 @@ const words = {
     paymentProvider: "Payment method",
     paymentNumber: "Send payment to",
     paymentAccountName: "Account name",
+    paymentUssdLabel: "USSD code",
+    paymentUssdHelp: "On your phone, open the dialer and review the recipient and amount before confirming.",
+    payWithMobileMoney: "Open MTN payment dialer",
     paymentUnavailable: "Payment is not verified automatically yet. Please contact us to confirm your transfer.",
     order: "Order on WhatsApp",
+    productWhatsapp: "Ask on WhatsApp",
+    productEmail: "Email us",
+    productContactMessage: "Hello Romeo Electronic Ltd, I'm interested in this product:",
     viewDetails: "View details",
     addToCart: "Add to cart",
     cartTitle: "Your order",
@@ -197,8 +204,14 @@ const words = {
     paymentProvider: "Uburyo bwo kwishyura",
     paymentNumber: "Ohereza amafaranga kuri",
     paymentAccountName: "Amazina ya konti",
+    paymentUssdLabel: "Kode ya USSD",
+    paymentUssdHelp: "Kuri telefone yawe, fungura aho guhamagara, urebe neza nimero n'amafaranga mbere yo kwemeza.",
+    payWithMobileMoney: "Fungura uburyo bwo kwishyura kuri MTN",
     paymentUnavailable: "Kwishyura ntibiragenzurwa mu buryo bwikora. Twandikire kugira ngo twemeze ko wohereje amafaranga.",
     order: "Tegeka kuri WhatsApp",
+    productWhatsapp: "Baza kuri WhatsApp",
+    productEmail: "Ohereza imeyili",
+    productContactMessage: "Muraho Romeo Electronic Ltd, ndashaka kumenya amakuru kuri iki gicuruzwa:",
     viewDetails: "Reba amakuru",
     addToCart: "Shyira mu gitebo",
     cartTitle: "Ibyo watumije",
@@ -273,6 +286,7 @@ const categoryLabels: Record<Language, Record<Category, string>> = {
 const whatsappNumber = "250787680187";
 const mobileMoneyProvider = "MTN Mobile Money";
 const mobileMoneyNumber = "+250 787 680 187";
+const mobileMoneyUssdNumber = "0787680187";
 const mobileMoneyAccountName = "Nashimwe Romain";
 const businessEmail = "romeoelectronicltd@gmail.com";
 
@@ -317,6 +331,19 @@ function formatPrice(price: number) {
   return new Intl.NumberFormat("en-RW").format(price);
 }
 
+function getMobileMoneyUssdCode(amount: number) {
+  return `*182*1*1*${mobileMoneyUssdNumber}*${amount}#`;
+}
+
+function getMobileMoneyDialUrl(amount: number) {
+  return `tel:${getMobileMoneyUssdCode(amount).replace("#", "%23")}`;
+}
+
+function getProductContactMessage(product: Product, language: Language) {
+  const priceLabel = language === "rw" ? "Igiciro" : "Price";
+  return `${words[language].productContactMessage}\n${product.name}\n${priceLabel}: RWF ${formatPrice(product.price)}`;
+}
+
 export default function Home() {
   const [language, setLanguage] = useState<Language>("en");
   const [catalogProducts, setCatalogProducts] = useState<Product[] | null>(null);
@@ -343,6 +370,9 @@ export default function Home() {
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [showProcess, setShowProcess] = useState(false);
   const t = words[language];
+  const selectedProductMessage = selectedProduct
+    ? getProductContactMessage(selectedProduct, language)
+    : "";
 
   useEffect(() => {
     let cancelled = false;
@@ -410,8 +440,9 @@ export default function Home() {
     setModal("product");
   }
 
-  function openPayment(product: Product) {
+  function openPayment(product: Product, quantity = 1) {
     setSelectedProduct(product);
+    setProductQuantity(quantity);
     setModal("payment");
   }
 
@@ -459,7 +490,6 @@ export default function Home() {
           `• ${quantity} × ${product.name} — RWF ${formatPrice(product.price * quantity)}`,
       )
       .join("\n");
-    const message = `Hello Romeo Electronic Ltd, I would like to place an order:\n${items}\n${t.total}: RWF ${formatPrice(cartTotal)}\nName: ${customerName.trim()}\nPhone: ${customerPhone.trim()}`;
 
     setIsSubmittingOrder(true);
     setCartMessage("");
@@ -493,8 +523,21 @@ export default function Home() {
       if (typeof responseRecord.orderId !== "string") {
         throw new Error("The order service did not return an order reference.");
       }
+      const totalAmount =
+        typeof responseRecord.totalAmount === "number"
+          ? responseRecord.totalAmount
+          : Number(responseRecord.totalAmount);
+      if (!Number.isSafeInteger(totalAmount) || totalAmount < 1) {
+        throw new Error("The order service returned an invalid total.");
+      }
 
-      setOrderConfirmation({ id: responseRecord.orderId, message });
+      const orderReference = responseRecord.orderId.slice(0, 8).toUpperCase();
+      const message = `Hello Romeo Electronic Ltd, I would like to place an order:\nOrder reference: ${orderReference}\n${items}\n${t.total}: RWF ${formatPrice(totalAmount)}\nName: ${customerName.trim()}\nPhone: ${customerPhone.trim()}`;
+      setOrderConfirmation({
+        id: responseRecord.orderId,
+        totalAmount,
+        message,
+      });
       setCart([]);
     } catch (error) {
       console.error("Unable to submit the customer order.", error);
@@ -814,14 +857,25 @@ export default function Home() {
             <span className="section-kicker">{t.buyNow}</span>
             <h2 id="modal-title">{t.paymentTitle}</h2>
             <div className="payment-product">
-              <span>{selectedProduct.name}</span>
-              <strong>RWF {formatPrice(selectedProduct.price)}</strong>
+              <span>{selectedProduct.name} × {productQuantity}</span>
+              <strong>RWF {formatPrice(selectedProduct.price * productQuantity)}</strong>
             </div>
             <dl className="payment-details">
               <div><dt>{t.paymentProvider}</dt><dd>{mobileMoneyProvider}</dd></div>
               <div><dt>{t.paymentNumber}</dt><dd>{mobileMoneyNumber}</dd></div>
               <div><dt>{t.paymentAccountName}</dt><dd>{mobileMoneyAccountName}</dd></div>
             </dl>
+            <div className="payment-ussd">
+              <span>{t.paymentUssdLabel}</span>
+              <code>{getMobileMoneyUssdCode(selectedProduct.price * productQuantity)}</code>
+              <a
+                className="button button-primary"
+                href={getMobileMoneyDialUrl(selectedProduct.price * productQuantity)}
+              >
+                {t.payWithMobileMoney}
+              </a>
+              <p>{t.paymentUssdHelp}</p>
+            </div>
             <p className="payment-note">{t.paymentUnavailable}</p>
           </> : modal === "product" && selectedProduct ? <>
             <div className="product-modal-grid">
@@ -883,7 +937,41 @@ export default function Home() {
                     <button type="button" aria-label={t.increaseQuantity} onClick={() => setProductQuantity((quantity) => quantity + 1)}>+</button>
                   </div>
                 </div>
-                <button type="button" className="button button-primary add-cart-button" onClick={() => addToCart(selectedProduct, productQuantity)}>{t.addToCart}<Icon name="bag" /></button>
+                <div className="product-purchase-actions">
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => addToCart(selectedProduct, productQuantity)}
+                  >
+                    {t.addToCart}
+                    <Icon name="bag" />
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() => openPayment(selectedProduct, productQuantity)}
+                  >
+                    {t.buyNow}
+                  </button>
+                </div>
+                <div className="product-contact-actions">
+                  <a
+                    className="button button-secondary"
+                    href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(selectedProductMessage)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Icon name="whatsapp" />
+                    {t.productWhatsapp}
+                  </a>
+                  <a
+                    className="button button-secondary"
+                    href={`mailto:${businessEmail}?subject=${encodeURIComponent(`Product question: ${selectedProduct.name}`)}&body=${encodeURIComponent(selectedProductMessage)}`}
+                  >
+                    <Icon name="mail" />
+                    {t.productEmail}
+                  </a>
+                </div>
               </div>
             </div>
           </> : modal === "cart" && orderConfirmation ? <>
@@ -893,6 +981,18 @@ export default function Home() {
             <div className="order-reference">
               <span>{t.orderReference}</span>
               <strong>{orderConfirmation.id.slice(0, 8).toUpperCase()}</strong>
+            </div>
+            <div className="order-payment">
+              <strong>{t.paymentTitle}</strong>
+              <span>RWF {formatPrice(orderConfirmation.totalAmount)}</span>
+              <code>{getMobileMoneyUssdCode(orderConfirmation.totalAmount)}</code>
+              <a
+                className="button button-primary"
+                href={getMobileMoneyDialUrl(orderConfirmation.totalAmount)}
+              >
+                {t.payWithMobileMoney}
+              </a>
+              <p>{t.paymentUnavailable}</p>
             </div>
             <div className="cart-actions order-followup-actions">
               <a
