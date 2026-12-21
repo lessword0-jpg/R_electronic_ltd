@@ -6,6 +6,11 @@ export const productCategories = [
 
 export type ProductCategory = (typeof productCategories)[number];
 
+export type ProductMedia = {
+  type: "image" | "video";
+  url: string;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -13,8 +18,19 @@ export type Product = {
   description: string;
   price: number;
   image: string;
+  media: ProductMedia[];
+  isNewArrival: boolean;
   badge?: string;
 };
+
+function isProductMedia(value: unknown): value is ProductMedia {
+  if (typeof value !== "object" || value === null) return false;
+  const media = value as Record<string, unknown>;
+  return (
+    (media.type === "image" || media.type === "video") &&
+    typeof media.url === "string"
+  );
+}
 
 export function isProductCategory(value: unknown): value is ProductCategory {
   return (
@@ -35,6 +51,9 @@ export function isProduct(value: unknown): value is Product {
     typeof product.price === "number" &&
     Number.isSafeInteger(product.price) &&
     typeof product.image === "string" &&
+    Array.isArray(product.media) &&
+    product.media.every(isProductMedia) &&
+    typeof product.isNewArrival === "boolean" &&
     (product.badge === undefined || typeof product.badge === "string")
   );
 }

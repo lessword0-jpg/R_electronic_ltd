@@ -43,6 +43,8 @@ use Clerk, and the product catalog is stored in Neon.
    DATABASE_URL="paste-the-connection-string-here"
    ```
 
+   Use the full PostgreSQL connection URL from **Connect** (it begins with
+   `postgresql://` or `postgres://`), not a Neon API key.
    Keep the URL private. It contains the database password. Do not paste it in
    chat or commit `.env.local`; this repository ignores that file.
 5. Save `.env.local`, stop the development server if it is running, and restart
@@ -67,11 +69,21 @@ separately as shown in `.env.example`.
    Do not add a role-selection field to public sign-up. The app checks this
    server-managed role both when opening `/admin` and when saving a product.
 3. Sign in with the owner account and open `/admin` to add products, including
-   their description, price, category, image, and optional label. Product
-   images accept an HTTPS URL or a path to an image in `public/`.
+   their description, price, category, main photo, and optional label. Paste an
+   HTTPS image URL or a path to an image in `public/`; add extra photo or direct
+   video URLs one per line. Direct `.mp4`, `.webm`, and `.ogg` links are shown
+   with video controls in the product details. Select **Show this product in
+   New Arrivals** to feature it in the storefront's New Arrivals carousel.
+4. Customers can submit their cart directly from the storefront after entering
+   their name and phone number. This saves the order to Neon and displays an
+   order reference; WhatsApp and email remain optional ways to share the order
+   details afterward. Open `/admin/orders` to view the latest 100 online orders
+   and update each order's status.
 
 All other registered users are customers. They can register and sign in, but
-cannot access product administration.
+cannot access product administration or customer orders. Orders submitted only
+outside the site (for example, by directly messaging WhatsApp) are not recorded
+in the admin order list.
 
 ## Validation
 
@@ -88,6 +100,7 @@ allowed redirect URLs for the corresponding Clerk instance/domain. Keep
 `CLERK_SECRET_KEY` server-only. Configure the production Clerk application with
 the deployed domain, then deploy the project.
 
-The database schema must be applied to Neon before the live catalog or admin
-product creation can work. Without provider configuration, the storefront stays
-available in preview mode and protected product writes do not succeed.
+The database schema must be applied to Neon before the live catalog, product
+media, online ordering, or admin product/order management can work. Without
+provider configuration, the storefront stays available in preview mode and
+protected product writes do not succeed.

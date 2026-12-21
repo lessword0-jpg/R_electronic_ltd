@@ -18,6 +18,11 @@ type CartLine = {
   quantity: number;
 };
 
+type OrderConfirmation = {
+  id: string;
+  message: string;
+};
+
 const initialProducts: Product[] = [
   {
     id: "1",
@@ -27,6 +32,8 @@ const initialProducts: Product[] = [
     price: 285000,
     image:
       "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: false,
     badge: "Bestseller",
   },
   {
@@ -37,6 +44,8 @@ const initialProducts: Product[] = [
     price: 48000,
     image:
       "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: true,
     badge: "New arrival",
   },
   {
@@ -47,6 +56,8 @@ const initialProducts: Product[] = [
     price: 195000,
     image:
       "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: false,
   },
   {
     id: "4",
@@ -56,6 +67,8 @@ const initialProducts: Product[] = [
     price: 72000,
     image:
       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: true,
     badge: "Just in",
   },
   {
@@ -66,6 +79,8 @@ const initialProducts: Product[] = [
     price: 205000,
     image:
       "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: true,
     badge: "Fresh pick",
   },
   {
@@ -76,6 +91,8 @@ const initialProducts: Product[] = [
     price: 18000,
     image:
       "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85",
+    media: [{ type: "image", url: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85" }],
+    isNewArrival: true,
     badge: "New arrival",
   },
 ];
@@ -116,6 +133,15 @@ const words = {
     quantity: "Quantity",
     sendWhatsapp: "Send by WhatsApp",
     sendEmail: "Send by email",
+    placeOrder: "Place order",
+    orderReceived: "Order received!",
+    orderConfirmation: "Your order is saved. We’ll contact you to confirm availability and delivery.",
+    orderReference: "Order reference",
+    continueShopping: "Continue shopping",
+    orderFailed: "We couldn’t save your order. Please try again or contact the store.",
+    orderPrivacyNote: "Your name and phone number are saved with this order so the store can follow up.",
+    sendDetailsWhatsapp: "Send details on WhatsApp",
+    sendDetailsEmail: "Send details by email",
     decreaseQuantity: "Decrease quantity",
     increaseQuantity: "Increase quantity",
     fillCustomerDetails: "Please enter your name and phone number.",
@@ -181,6 +207,15 @@ const words = {
     quantity: "Umubare",
     sendWhatsapp: "Ohereza kuri WhatsApp",
     sendEmail: "Ohereza kuri imeyili",
+    placeOrder: "Ohereza ibyo watumije",
+    orderReceived: "Ubusabe bwawe bwakiriwe!",
+    orderConfirmation: "Ubusabe bwawe bwabitswe. Turaguhamagara twemeze ko ibicuruzwa bihari n’uko bizakugeraho.",
+    orderReference: "Numero y’ubusabe",
+    continueShopping: "Komeza guhaha",
+    orderFailed: "Ntitwabashije kubika ubusabe bwawe. Ongera ugerageze cyangwa utwandikire.",
+    orderPrivacyNote: "Amazina na telefone byawe bibikwa kuri ubu busabe kugira ngo iduka rikurikirane.",
+    sendDetailsWhatsapp: "Ohereza ibisobanuro kuri WhatsApp",
+    sendDetailsEmail: "Ohereza ibisobanuro kuri imeyili",
     decreaseQuantity: "Gabanya umubare",
     increaseQuantity: "Ongera umubare",
     fillCustomerDetails: "Andika amazina na nimero ya telefone.",
@@ -289,6 +324,8 @@ export default function Home() {
     "preview" | "live" | "unavailable"
   >("preview");
   const products = catalogProducts ?? initialProducts;
+  const arrivals = products.filter((product) => product.isNewArrival);
+  const carouselProducts = (arrivals.length > 0 ? arrivals : products).slice(0, 6);
   const [category, setCategory] = useState<Category>("All");
   const [showAllProducts, setShowAllProducts] = useState(false);
   const [query, setQuery] = useState("");
@@ -298,9 +335,12 @@ export default function Home() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [cartMessage, setCartMessage] = useState("");
+  const [orderConfirmation, setOrderConfirmation] = useState<OrderConfirmation | null>(null);
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [modal, setModal] = useState<"cart" | "product" | "payment" | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
   const [showProcess, setShowProcess] = useState(false);
   const t = words[language];
 
@@ -366,6 +406,7 @@ export default function Home() {
   function openProduct(product: Product) {
     setSelectedProduct(product);
     setProductQuantity(1);
+    setActiveMediaIndex(0);
     setModal("product");
   }
 
@@ -375,6 +416,8 @@ export default function Home() {
   }
 
   function addToCart(product: Product, quantity: number) {
+    setOrderConfirmation(null);
+    setCartMessage("");
     setCart((current) => {
       const existingLine = current.find((line) => line.product.id === product.id);
       if (existingLine) {
@@ -403,7 +446,7 @@ export default function Home() {
     setCartMessage("");
   }
 
-  function sendOrder(channel: "whatsapp" | "email") {
+  async function placeOrder() {
     if (!cart.length) return;
     if (!customerName.trim() || !customerPhone.trim()) {
       setCartMessage(t.fillCustomerDetails);
@@ -417,17 +460,47 @@ export default function Home() {
       )
       .join("\n");
     const message = `Hello Romeo Electronic Ltd, I would like to place an order:\n${items}\n${t.total}: RWF ${formatPrice(cartTotal)}\nName: ${customerName.trim()}\nPhone: ${customerPhone.trim()}`;
-    if (channel === "whatsapp") {
-      window.open(
-        `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer",
-      );
-    } else {
-      window.open(
-        `mailto:${businessEmail}?subject=${encodeURIComponent("Order for Romeo Electronic Ltd")}&body=${encodeURIComponent(message)}`,
-        "_self",
-      );
+
+    setIsSubmittingOrder(true);
+    setCartMessage("");
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerPhone: customerPhone.trim(),
+          items: cart.map(({ product, quantity }) => ({
+            productId: product.id,
+            quantity,
+          })),
+        }),
+      });
+      const result: unknown = await response.json();
+      if (typeof result !== "object" || result === null || Array.isArray(result)) {
+        throw new Error("The order service returned an invalid response.");
+      }
+
+      const responseRecord = result as Record<string, unknown>;
+      if (!response.ok) {
+        setCartMessage(
+          typeof responseRecord.error === "string"
+            ? responseRecord.error
+            : t.orderFailed,
+        );
+        return;
+      }
+      if (typeof responseRecord.orderId !== "string") {
+        throw new Error("The order service did not return an order reference.");
+      }
+
+      setOrderConfirmation({ id: responseRecord.orderId, message });
+      setCart([]);
+    } catch (error) {
+      console.error("Unable to submit the customer order.", error);
+      setCartMessage(t.orderFailed);
+    } finally {
+      setIsSubmittingOrder(false);
     }
   }
 
@@ -458,6 +531,47 @@ export default function Home() {
             <Image src="/romeo-logo.png" alt="" width={84} height={72} priority />
           </span>
         </a>
+        <button
+          type="button"
+          className="icon-button mobile-search-trigger"
+          aria-label={t.searchLabel}
+          aria-expanded={searchOpen}
+          aria-controls="mobile-store-search"
+          onClick={() => setSearchOpen((open) => !open)}
+        >
+          <Icon name="search" />
+        </button>
+        {searchOpen && (
+          <label className="mobile-search-panel">
+            <Icon name="search" size={19} />
+            <input
+              id="mobile-store-search"
+              autoFocus
+              type="search"
+              aria-label={t.searchLabel}
+              placeholder={t.search}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  document.getElementById("products")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                  setSearchOpen(false);
+                  setMenuOpen(false);
+                }
+              }}
+            />
+            <button
+              type="button"
+              aria-label={t.close}
+              onClick={() => setSearchOpen(false)}
+            >
+              <Icon name="close" size={18} />
+            </button>
+          </label>
+        )}
         <nav className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           {t.nav.map((label, index) => (
             <Fragment key={label}>
@@ -490,7 +604,7 @@ export default function Home() {
                     type="button"
                     className="nav-search-trigger"
                     aria-label={t.searchLabel}
-                    aria-expanded={false}
+                    aria-expanded={searchOpen}
                     onClick={() => setSearchOpen(true)}
                   >
                     <Icon name="search" size={19} />
@@ -521,7 +635,7 @@ export default function Home() {
           ))}
         </nav>
         <div className="header-actions">
-          <button type="button" className="icon-button cart-trigger" aria-label={`${t.shoppingBag}: ${cartCount}`} onClick={() => { setCartMessage(""); setModal("cart"); }}>
+          <button type="button" className="icon-button cart-trigger" aria-label={`${t.shoppingBag}: ${cartCount}`} onClick={() => { setCartMessage(""); setOrderConfirmation(null); setModal("cart"); }}>
             <Icon name="bag" /><span className="cart-count">{cartCount}</span>
           </button>
           <AccountControls accountLabel={t.login} adminLabel={t.admin} />
@@ -545,7 +659,7 @@ export default function Home() {
           <div className="orbit-glow" />
           <div className="carousel-stage">
             <div className="product-carousel">
-              {products.slice(0, 6).map((product, index) => (
+              {carouselProducts.map((product, index) => (
                 <button
                   type="button"
                   className="carousel-card"
@@ -556,7 +670,7 @@ export default function Home() {
                 >
                   <div className="carousel-product-image" style={{ backgroundImage: `url("${product.image}")` }} />
                   <div className="carousel-product-info">
-                    <span>{product.badge ?? "Fresh pick"}</span>
+                    <span>{product.badge ?? (product.isNewArrival ? "New arrival" : "Fresh pick")}</span>
                     <strong>{product.name}</strong>
                     <small>RWF {formatPrice(product.price)}</small>
                   </div>
@@ -612,7 +726,11 @@ export default function Home() {
               <article className="product-card" key={product.id}>
                 <button type="button" className="product-card-details" onClick={() => openProduct(product)} aria-label={`${t.viewDetails}: ${product.name}`}>
                   <div className="product-image" style={{ backgroundImage: `url("${product.image}")` }}>
-                    {product.badge && <span className="product-badge">{product.badge}</span>}
+                    {(product.badge || product.isNewArrival) && (
+                      <span className="product-badge">
+                        {product.badge ?? "New arrival"}
+                      </span>
+                    )}
                     <span className="product-quick-add"><Icon name="arrow" size={18} /></span>
                   </div>
                   <div className="product-info"><span>{categoryLabels[language][product.category]}</span><h3>{product.name}</h3><div className="product-bottom"><strong>RWF {formatPrice(product.price)}</strong><span>{t.viewDetails}<Icon name="arrow" size={15} /></span></div></div>
@@ -707,7 +825,51 @@ export default function Home() {
             <p className="payment-note">{t.paymentUnavailable}</p>
           </> : modal === "product" && selectedProduct ? <>
             <div className="product-modal-grid">
-              <div className="product-modal-image" style={{ backgroundImage: `url("${selectedProduct.image}")` }} />
+              <div className="product-modal-gallery">
+                {selectedProduct.media[activeMediaIndex]?.type === "video" ? (
+                  <video
+                    key={selectedProduct.media[activeMediaIndex].url}
+                    className="product-modal-video"
+                    src={selectedProduct.media[activeMediaIndex].url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    aria-label={`${selectedProduct.name} product video`}
+                  />
+                ) : (
+                  <div
+                    className="product-modal-image"
+                    role="img"
+                    aria-label={`${selectedProduct.name} product photo`}
+                    style={{
+                      backgroundImage: `url("${selectedProduct.media[activeMediaIndex]?.url ?? selectedProduct.image}")`,
+                    }}
+                  />
+                )}
+                {selectedProduct.media.length > 1 && (
+                  <div className="product-media-thumbnails" aria-label="Product photos and videos">
+                    {selectedProduct.media.map((media, index) => (
+                      <button
+                        key={`${media.type}-${media.url}`}
+                        type="button"
+                        className={index === activeMediaIndex ? "active" : ""}
+                        aria-label={`View product ${media.type} ${index + 1}`}
+                        aria-pressed={index === activeMediaIndex}
+                        onClick={() => setActiveMediaIndex(index)}
+                      >
+                        {media.type === "video" ? (
+                          <span>Video</span>
+                        ) : (
+                          <span
+                            className="product-media-thumbnail-photo"
+                            style={{ backgroundImage: `url("${media.url}")` }}
+                          />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="product-modal-content">
                 <span className="section-kicker">{categoryLabels[language][selectedProduct.category]}</span>
                 <h2 id="modal-title">{selectedProduct.name}</h2>
@@ -723,6 +885,39 @@ export default function Home() {
                 </div>
                 <button type="button" className="button button-primary add-cart-button" onClick={() => addToCart(selectedProduct, productQuantity)}>{t.addToCart}<Icon name="bag" /></button>
               </div>
+            </div>
+          </> : modal === "cart" && orderConfirmation ? <>
+            <span className="section-kicker">{t.shoppingBag}</span>
+            <h2 id="modal-title">{t.orderReceived}</h2>
+            <p className="order-confirmation-copy">{t.orderConfirmation}</p>
+            <div className="order-reference">
+              <span>{t.orderReference}</span>
+              <strong>{orderConfirmation.id.slice(0, 8).toUpperCase()}</strong>
+            </div>
+            <div className="cart-actions order-followup-actions">
+              <a
+                className="button button-primary"
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderConfirmation.message)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Icon name="whatsapp" />
+                {t.sendDetailsWhatsapp}
+              </a>
+              <a
+                className="button button-secondary"
+                href={`mailto:${businessEmail}?subject=${encodeURIComponent("Order for Romeo Electronic Ltd")}&body=${encodeURIComponent(orderConfirmation.message)}`}
+              >
+                <Icon name="mail" />
+                {t.sendDetailsEmail}
+              </a>
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => setModal(null)}
+              >
+                {t.continueShopping}
+              </button>
             </div>
           </> : modal === "cart" ? <>
             <span className="section-kicker">{t.shoppingBag}</span>
@@ -746,10 +941,17 @@ export default function Home() {
             <div className="cart-customer-fields">
               <input aria-label={t.name} autoComplete="name" placeholder={t.name} value={customerName} onChange={(event) => setCustomerName(event.target.value)} />
               <input aria-label={t.phone} autoComplete="tel" placeholder={t.phone} type="tel" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} />
+              <p>{t.orderPrivacyNote}</p>
             </div>
             <div className="cart-actions">
-              <button type="button" className="button button-primary" disabled={!cart.length} onClick={() => sendOrder("whatsapp")}><Icon name="whatsapp" />{t.sendWhatsapp}</button>
-              <button type="button" className="button button-secondary" disabled={!cart.length} onClick={() => sendOrder("email")}><Icon name="mail" />{t.sendEmail}</button>
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={!cart.length || isSubmittingOrder}
+                onClick={() => void placeOrder()}
+              >
+                {isSubmittingOrder ? "Saving order..." : t.placeOrder}
+              </button>
             </div>
             {cartMessage && <p className="cart-message" role="status">{cartMessage}</p>}
           </> : null}

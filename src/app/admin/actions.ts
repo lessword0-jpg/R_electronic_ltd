@@ -1,12 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getDatabase } from "@/lib/database";
+import { getDatabase, invalidDatabaseUrlMessage } from "@/lib/database";
 import { isProductCategory } from "@/lib/product-types";
 import { requireAdmin } from "@/lib/auth";
 import type { ProductFormState } from "./product-form-state";
+import type { ProductMedia } from "@/lib/product-types";
 
-function isAllowedImageSource(value: string) {
+function isAllowedMediaSource(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return true;
 
   try {
@@ -14,6 +15,13 @@ function isAllowedImageSource(value: string) {
   } catch {
     return false;
   }
+}
+
+function getMediaType(value: string): ProductMedia["type"] {
+  const path = value.startsWith("/")
+    ? value.split(/[?#]/, 1)[0]
+    : new URL(value).pathname;
+  return /\.(mp4|webm|ogg)$/i.test(path) ? "video" : "image";
 }
 
 export async function createProduct(
@@ -27,7 +35,12 @@ export async function createProduct(
   const description = String(formData.get("description") ?? "").trim();
   const rawPrice = String(formData.get("price") ?? "").trim();
   const image = String(formData.get("image") ?? "").trim();
+  const additionalMedia = String(formData.get("additionalMedia") ?? "")
+    .split(/\r?\n/)
+    .map((url) => url.trim())
+    .filter(Boolean);
   const badge = String(formData.get("badge") ?? "").trim();
+  const isNewArrival = formData.get("isNewArrival") === "on";
   const price = Number(rawPrice);
 
   if (!name || name.length > 120) {
@@ -44,12 +57,33 @@ export async function createProduct(
   }
   if (
     image.length > 2048 ||
-    !isAllowedImageSource(image)
+    !isAllowedMediaSource(image) ||
+    getMediaType(image) !== "image"
   ) {
     return {
       status: "error",
-      message: "Enter an HTTPS image URL or a path beginning with /.",
+      message: "Enter an HTTPS image URL or a path beginning with / for the main photo.",
     };
+  }
+  if (additionalMedia.length > 10) {
+    return { status: "error", message: "Add no more than 10 additional photos or videos." };
+  }
+  if (
+    additionalMedia.some(
+      (url) => url.length > 2048 || !isAllowedMediaSource(url),
+    )
+  ) {
+    return {
+      status: "error",
+      message: "Each additional media URL must be HTTPS or a path beginning with /.",
+    };
+  }
+  let media: ProductMedia[];
+  try {
+    media = additionalMedia.map((url) => ({ type: getMediaType(url), url }));
+  } catch (error) {
+    console.error("Unable to determine product media types.", error);
+    return { status: "error", message: "One of the product media URLs is invalid." };
   }
   if (badge.length > 40) {
     return { status: "error", message: "Keep the product label under 40 characters." };
@@ -57,23 +91,39 @@ export async function createProduct(
 
   try {
     const sql = getDatabase();
-    await sql`
-      INSERT INTO products (id, name, category, description, price, image_url, badge)
-      VALUES (
-        ${crypto.randomUUID()},
-        ${name},
-        ${category},
-        ${description},
-        ${price},
-        ${image},
-        ${badge || null}
-      )
-    `;
+    const productId = crypto.randomUUID();
+    const queries = [
+      sql`
+        INSERT INTO products (
+          id, name, category, description, price, image_url, is_new_arrival, badge
+        )
+        VALUES (
+          ${productId},
+          ${name},
+          ${category},
+          ${description},
+          ${price},
+          ${image},
+          ${isNewArrival},
+          ${badge || (isNewArrival ? "New arrival" : null)}
+        )
+      `,
+      ...media.map(
+        (item, index) => sql`
+          INSERT INTO product_media (id, product_id, media_type, media_url, position)
+          VALUES (${crypto.randomUUID()}, ${productId}, ${item.type}, ${item.url}, ${index})
+        `,
+      ),
+    ];
+    await sql.transaction(queries);
   } catch (error) {
     console.error("Unable to create product.", error);
     return {
       status: "error",
-      message: "The product could not be saved. Check the database configuration and try again.",
+      message:
+        error instanceof Error && error.message === invalidDatabaseUrlMessage
+          ? "DATABASE_URL must be the full Neon PostgreSQL connection URL."
+          : "The product could not be saved. Check the Neon connection and database schema.",
     };
   }
 
