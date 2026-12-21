@@ -528,7 +528,7 @@ export default function Home() {
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Romeo Electronic Ltd home">
           <span className="brand-mark">
-            <Image src="/romeo-logo.png" alt="" width={84} height={72} priority />
+            <Image src="/romeo-brand.png" alt="" width={84} height={84} priority />
           </span>
         </a>
         <button
@@ -790,7 +790,7 @@ export default function Home() {
 
       <section className="cta-band" id="contact">
         <div className="cta-mark">
-          <Image src="/romeo-emblem.png" alt="" width={64} height={59} />
+          <Image src="/romeo-brand.png" alt="" width={64} height={64} />
         </div>
         <div className="cta-copy"><span className="section-kicker">LET’S FIND IT TOGETHER</span><h2>{t.ctaTitle}<br /><em>{t.ctaBody}</em></h2></div>
         <div className="cta-actions"><a className="button button-light" href="#request">{t.makeRequest}<Icon name="arrow" /></a><a className="button button-outline" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer"><Icon name="whatsapp" />{t.chat}</a></div>
@@ -799,7 +799,7 @@ export default function Home() {
 
       <footer className="footer">
         <div className="footer-main">
-          <div className="footer-brand"><a className="brand brand-footer" href="#home" aria-label="Romeo Electronic Ltd home"><span className="brand-mark"><Image src="/romeo-logo.png" alt="" width={70} height={60} /></span></a><p>{t.footerText}</p></div>
+          <div className="footer-brand"><a className="brand brand-footer" href="#home" aria-label="Romeo Electronic Ltd home"><span className="brand-mark"><Image src="/romeo-brand.png" alt="" width={70} height={70} /></span></a><p>{t.footerText}</p></div>
           <div className="footer-column"><h3>{t.quickLinks}</h3><button type="button" aria-expanded={showProcess} aria-controls="how-it-works" onClick={() => setShowProcess((open) => !open)}>{t.nav[1]}</button><a href="#products">{t.nav[2]}</a><a href="#request">{t.makeRequest}</a></div>
           <div className="footer-column footer-contact"><h3>{t.contact}</h3><a href="mailto:romeoelectronicltd@gmail.com"><Icon name="mail" size={16} />romeoelectronicltd@gmail.com</a><a href="tel:+250787680187">+250 787 680 187</a><a href="tel:+250798919247">+250 798 919 247</a><span><Icon name="pin" size={16} />{t.address}</span></div>
           <div className="footer-column footer-social"><h3>{t.follow}</h3><div className="social-links"><a href="https://www.facebook.com/search/top?q=romeo%20electronic%20ltd" aria-label="Facebook" target="_blank" rel="noreferrer"><Icon name="facebook" /></a><a href="https://www.instagram.com/explore/search/keyword/?q=Romeo%20Electronic%20Ltd" aria-label="Instagram search for Romeo Electronic Ltd" target="_blank" rel="noreferrer"><Icon name="instagram" /></a><a href={`https://wa.me/${whatsappNumber}`} aria-label="WhatsApp" target="_blank" rel="noreferrer"><Icon name="whatsapp" /></a></div><a className="email-link" href={`mailto:${businessEmail}`}>{businessEmail}</a></div>

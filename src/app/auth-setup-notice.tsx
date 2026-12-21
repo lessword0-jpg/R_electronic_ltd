@@ -7,7 +7,7 @@ export function AuthSetupNotice() {
       <section className="auth-setup-notice">
         <div className="auth-setup-logo">
           <Image
-            src="/romeo-logo.png"
+            src="/romeo-brand.png"
             alt="Romeo Electronic Ltd"
             width={132}
             height={132}

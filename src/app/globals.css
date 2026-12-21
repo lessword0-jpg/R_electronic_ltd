@@ -124,7 +124,7 @@ button {
 
 .brand-mark img {
   width: 60px;
-  height: 48px;
+  height: 60px;
   position: relative;
   z-index: 1;
   object-fit: contain;
@@ -1087,7 +1087,7 @@ button {
 
 .brand-footer .brand-mark img {
   width: 54px;
-  height: 42px;
+  height: 54px;
 }
 
 .footer-brand > p {
@@ -1334,7 +1334,7 @@ button {
 
   .brand-mark img {
     width: 52px;
-    height: 40px;
+    height: 52px;
   }
 
   .main-nav {
@@ -1537,7 +1537,7 @@ button {
 
   .brand-mark img {
     width: 46px;
-    height: 36px;
+    height: 46px;
   }
 
   .header-actions {

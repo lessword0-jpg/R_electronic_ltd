@@ -15,6 +15,12 @@ export default function SignUpPage() {
           path="/sign-up"
           signInUrl="/sign-in"
           forceRedirectUrl="/"
+          appearance={{
+            options: {
+              logoImageUrl: "/romeo-brand.png",
+              logoLinkUrl: "/",
+            },
+          }}
         />
       </Suspense>
     </main>

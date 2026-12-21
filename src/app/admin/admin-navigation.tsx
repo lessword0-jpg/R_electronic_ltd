@@ -8,7 +8,7 @@ export function AdminNavigation({ activePage }: { activePage: AdminPage }) {
   return (
     <header className="admin-topbar">
       <Link href="/admin" className="admin-brand">
-        <Image src="/romeo-emblem.png" alt="" width={42} height={42} />
+        <Image src="/romeo-brand.png" alt="" width={42} height={42} />
         <span>
           <strong>
             Romeo <em>Admin</em>
