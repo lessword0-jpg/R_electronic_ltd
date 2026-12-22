@@ -1388,8 +1388,8 @@ button {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    color: #fff;
-    background: var(--blue);
+    color: #1252b6;
+    background: transparent;
   }
 
   .mobile-search-panel {
