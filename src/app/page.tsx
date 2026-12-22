@@ -580,7 +580,10 @@ export default function Home() {
           aria-label={t.searchLabel}
           aria-expanded={searchOpen}
           aria-controls="mobile-store-search"
-          onClick={() => setSearchOpen((open) => !open)}
+          onClick={() => {
+            setMenuOpen(false);
+            setSearchOpen((open) => !open);
+          }}
         >
           <Icon name="search" />
         </button>
@@ -687,7 +690,10 @@ export default function Home() {
             <span />
             <button type="button" className={language === "rw" ? "selected" : ""} onClick={() => setLanguage("rw")}>RW</button>
           </div>
-          <button type="button" className="icon-button menu-button" aria-label="Toggle menu" onClick={() => setMenuOpen((open) => !open)}>
+          <button type="button" className="icon-button menu-button" aria-label="Toggle menu" onClick={() => {
+            setSearchOpen(false);
+            setMenuOpen((open) => !open);
+          }}>
             <Icon name={menuOpen ? "close" : "menu"} />
           </button>
         </div>
@@ -701,7 +707,9 @@ export default function Home() {
           <div className="orbit-note">{t.orbit}</div>
           <div className="orbit-glow" />
           <div className="carousel-stage">
-            <div className="product-carousel">
+            <div
+              className={`product-carousel${carouselProducts.length === 1 ? " is-static" : ""}`}
+            >
               {carouselProducts.map((product, index) => (
                 <button
                   type="button"
