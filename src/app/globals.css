@@ -3785,6 +3785,41 @@ button {
   box-shadow: 0 6px 14px rgba(20, 83, 189, .17);
 }
 
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-cancel-edit,
+.admin-edit-button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+  color: #34425e;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+
+.admin-cancel-edit:hover,
+.admin-edit-button:hover,
+.admin-edit-button[aria-pressed="true"] {
+  border-color: #b7c8e8;
+  color: #2456a6;
+  background: #f3f7ff;
+}
+
+.admin-cancel-edit:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
 .admin-catalog .admin-panel-heading {
   align-items: center;
   margin-bottom: 14px;
@@ -3832,6 +3867,26 @@ button {
 .admin-catalog li .admin-catalog-price {
   color: #243552;
   font-size: 12px;
+}
+
+.admin-catalog li.is-editing {
+  margin: 0 -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  border-radius: 10px;
+  background: #f7f9fd;
+}
+
+.admin-catalog-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.admin-edit-button {
+  min-height: 34px;
+  padding: 0 11px;
 }
 
 .admin-catalog-empty {
@@ -4135,5 +4190,14 @@ button {
 
   .admin-order-customer {
     align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-catalog li .admin-catalog-price {
+    margin-left: 77px;
+  }
+
+  .admin-catalog li .admin-edit-button {
+    margin-left: auto;
   }
 }

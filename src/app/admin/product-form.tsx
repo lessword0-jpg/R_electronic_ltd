@@ -1,27 +1,33 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { productCategories } from "@/lib/product-types";
-import { createProduct } from "./actions";
+import { useActionState, useRef, useState } from "react";
+import { productCategories, type Product } from "@/lib/product-types";
+import { saveProduct } from "./actions";
 import type { ProductFormState } from "./product-form-state";
 
 const initialState: ProductFormState = { status: "idle", message: "" };
 
-export function ProductForm() {
-  const [image, setImage] = useState("");
+export function ProductForm({
+  product,
+  onSaved,
+}: {
+  product: Product | null;
+  onSaved: () => void;
+}) {
+  const [image, setImage] = useState(product?.image ?? "");
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, isPending] = useActionState(
     async (previousState: ProductFormState, formData: FormData) => {
-      const result = await createProduct(previousState, formData);
-      if (result.status === "success") setImage("");
+      const result = await saveProduct(previousState, formData);
+      if (result.status === "success") {
+        formRef.current?.reset();
+        setImage("");
+        onSaved();
+      }
       return result;
     },
     initialState,
   );
-  const formRef = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    if (state.status === "success") formRef.current?.reset();
-  }, [state]);
 
   let previewImage: string | undefined;
   if (image.startsWith("/") && !image.startsWith("//")) {
@@ -36,14 +42,25 @@ export function ProductForm() {
 
   return (
     <form ref={formRef} action={formAction} className="admin-product-form">
+      {product && <input type="hidden" name="productId" value={product.id} />}
       <label>
         Product name
-        <input name="name" type="text" maxLength={120} required />
+        <input
+          name="name"
+          type="text"
+          maxLength={120}
+          defaultValue={product?.name ?? ""}
+          required
+        />
       </label>
       <div className="admin-form-row">
         <label>
           Category
-          <select name="category" defaultValue={productCategories[0]} required>
+          <select
+            name="category"
+            defaultValue={product?.category ?? productCategories[0]}
+            required
+          >
             {productCategories.map((category) => (
               <option key={category} value={category}>
                 {category}
@@ -59,6 +76,7 @@ export function ProductForm() {
             min="1"
             max="2147483647"
             step="1"
+            defaultValue={product?.price ?? ""}
             required
           />
         </label>
@@ -69,6 +87,7 @@ export function ProductForm() {
           name="description"
           rows={4}
           maxLength={600}
+          defaultValue={product?.description ?? ""}
           required
           placeholder="Describe the product's key features and uses."
         />
@@ -91,7 +110,8 @@ export function ProductForm() {
           name="additionalMedia"
           rows={4}
           maxLength={20480}
-          placeholder={"Add one HTTPS URL per line. Direct .mp4, .webm, or .ogg links are shown as videos."}
+          defaultValue={product?.media.slice(1).map((media) => media.url).join("\n") ?? ""}
+          placeholder="Add one HTTPS URL per line. Direct .mp4, .webm, or .ogg links are shown as videos."
         />
       </label>
       <div className="admin-image-preview">
@@ -105,16 +125,42 @@ export function ProductForm() {
         </div>
         <label>
           Product label
-          <input name="badge" type="text" maxLength={40} placeholder="Optional, e.g. Bestseller" />
+          <input
+            name="badge"
+            type="text"
+            maxLength={40}
+            defaultValue={product?.badge ?? ""}
+            placeholder="Optional, e.g. Bestseller"
+          />
         </label>
       </div>
       <label className="admin-checkbox-label">
-        <input name="isNewArrival" type="checkbox" />
+        <input
+          name="isNewArrival"
+          type="checkbox"
+          defaultChecked={product?.isNewArrival ?? false}
+        />
         Show this product in New Arrivals
       </label>
-      <button className="button button-primary admin-submit" type="submit" disabled={isPending}>
-        {isPending ? "Saving product..." : "Add product"}
-      </button>
+      <div className="admin-form-actions">
+        <button className="button button-primary admin-submit" type="submit" disabled={isPending}>
+          {isPending
+            ? "Saving product..."
+            : product
+              ? "Save changes"
+              : "Add product"}
+        </button>
+        {product && (
+          <button
+            className="admin-cancel-edit"
+            type="button"
+            onClick={onSaved}
+            disabled={isPending}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
       {state.message && (
         <p
           className={`admin-form-message ${state.status}`}

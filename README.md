@@ -68,13 +68,14 @@ separately as shown in `.env.example`.
 
    Do not add a role-selection field to public sign-up. The app checks this
    server-managed role both when opening `/admin` and when saving a product.
-3. Sign in with the owner account and open `/admin` to add products, including
-   their description, price, category, main photo, and optional label. Paste an
-   HTTPS image URL or a path to an image in `public/`; add extra photo or direct
-   video URLs one per line. Direct `.mp4`, `.webm`, and `.ogg` links are shown
-   with video controls in the product details. Select **Show this product in
-   New Arrivals** to feature it in the storefront's New Arrivals carousel.
-   Product details include manual WhatsApp and email inquiry links. **Buy now**
+3. Sign in with the owner account and open `/admin` to add products or select
+   **Edit** beside an existing product. Update its description, price, category,
+   main photo, optional label, and New Arrivals status, then save the changes.
+   Paste an HTTPS image URL or a path to an image in `public/`; add extra photo
+   or direct video URLs one per line. Direct `.mp4`, `.webm`, and `.ogg` links
+   are shown with video controls in the product details. Select **Show this
+   product in New Arrivals** to feature it in the storefront's New Arrivals
+   carousel. Product details include manual WhatsApp and email inquiry links. **Buy now**
    displays an MTN USSD code and can open the phone dialer; customers must verify
    and confirm the transfer themselves.
 4. Customers can submit their cart directly from the storefront after entering
