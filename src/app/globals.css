@@ -2501,6 +2501,13 @@ button {
   background: #fff;
 }
 
+.product-gallery-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 390px;
+  display: flex;
+}
+
 .product-modal-image {
   width: 100%;
   flex: 1 1 auto;
@@ -2509,6 +2516,63 @@ button {
   background-position: center;
   background-size: contain;
   background-repeat: no-repeat;
+  touch-action: pan-y;
+}
+
+.product-gallery-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(28, 49, 85, .12);
+  border-radius: 50%;
+  color: #1c3155;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 4px 14px rgba(23, 33, 61, .16);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.product-gallery-arrow:hover {
+  color: #fff;
+  background: var(--blue);
+  box-shadow: 0 6px 18px rgba(20, 83, 189, .28);
+}
+
+.product-gallery-arrow:focus-visible {
+  outline: 3px solid rgba(20, 83, 189, .35);
+  outline-offset: 3px;
+}
+
+.product-gallery-arrow.is-previous {
+  left: 14px;
+}
+
+.product-gallery-arrow.is-previous svg {
+  transform: rotate(180deg);
+}
+
+.product-gallery-arrow.is-next {
+  right: 14px;
+}
+
+.product-gallery-count {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(28, 49, 85, .08);
+  border-radius: 999px;
+  color: #243552;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 3px 10px rgba(23, 33, 61, .1);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .product-modal-video {
@@ -2770,18 +2834,25 @@ button {
     height: auto;
   }
 
-  .product-modal-image {
+  .product-gallery-stage {
     flex: 0 0 auto;
-    min-height: 220px;
     height: 65vw;
     max-height: 340px;
+    min-height: 220px;
+  }
+
+  .product-modal-image {
+    flex: 0 0 auto;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
   }
 
   .product-modal-video {
     flex: 0 0 auto;
-    min-height: 220px;
-    height: 65vw;
-    max-height: 340px;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
   }
 
   .product-modal-content {
@@ -3315,6 +3386,19 @@ button {
   padding: 0 10px;
   border-radius: 9px;
   font-size: 12px;
+}
+
+.product-hover-actions .button-secondary {
+  border-color: #b7c5d9;
+  color: #263a5a;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(23, 33, 61, .07);
+}
+
+.product-hover-actions .button-secondary:hover {
+  border-color: #1453bd;
+  color: #1453bd;
+  background: #f3f7ff;
 }
 
 .product-card:hover,

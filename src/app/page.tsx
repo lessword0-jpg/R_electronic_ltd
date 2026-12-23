@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { AccountControls } from "@/app/account-controls";
 import {
   isProductList,
@@ -368,6 +368,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  const productSwipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const [showProcess, setShowProcess] = useState(false);
   const t = words[language];
   const selectedProductMessage = selectedProduct
@@ -437,7 +438,48 @@ export default function Home() {
     setSelectedProduct(product);
     setProductQuantity(1);
     setActiveMediaIndex(0);
+    productSwipeStart.current = null;
     setModal("product");
+  }
+
+  function startProductSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    if (
+      !selectedProduct ||
+      selectedProduct.media.length < 2 ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+
+    productSwipeStart.current = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function finishProductSwipe(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = productSwipeStart.current;
+    productSwipeStart.current = null;
+    if (!start || start.pointerId !== event.pointerId || !selectedProduct) return;
+
+    const deltaX = event.clientX - start.x;
+    const deltaY = event.clientY - start.y;
+    if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+    const mediaCount = selectedProduct.media.length;
+    setActiveMediaIndex((current) =>
+      (current + (deltaX < 0 ? 1 : mediaCount - 1)) % mediaCount,
+    );
+  }
+
+  function changeProductMedia(direction: -1 | 1) {
+    if (!selectedProduct) return;
+    setActiveMediaIndex((current) => {
+      const count = selectedProduct.media.length;
+      return (current + direction + count) % count;
+    });
   }
 
   function openPayment(product: Product, quantity = 1) {
@@ -888,26 +930,56 @@ export default function Home() {
           </> : modal === "product" && selectedProduct ? <>
             <div className="product-modal-grid">
               <div className="product-modal-gallery">
-                {selectedProduct.media[activeMediaIndex]?.type === "video" ? (
-                  <video
-                    key={selectedProduct.media[activeMediaIndex].url}
-                    className="product-modal-video"
-                    src={selectedProduct.media[activeMediaIndex].url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    aria-label={`${selectedProduct.name} product video`}
-                  />
-                ) : (
-                  <div
-                    className="product-modal-image"
-                    role="img"
-                    aria-label={`${selectedProduct.name} product photo`}
-                    style={{
-                      backgroundImage: `url("${selectedProduct.media[activeMediaIndex]?.url ?? selectedProduct.image}")`,
-                    }}
-                  />
-                )}
+                <div className="product-gallery-stage">
+                  {selectedProduct.media[activeMediaIndex]?.type === "video" ? (
+                    <video
+                      key={selectedProduct.media[activeMediaIndex].url}
+                      className="product-modal-video"
+                      src={selectedProduct.media[activeMediaIndex].url}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={`${selectedProduct.name} product video`}
+                    />
+                  ) : (
+                    <div
+                      className="product-modal-image"
+                      role="img"
+                      aria-label={`${selectedProduct.name} product photo`}
+                      onPointerDown={startProductSwipe}
+                      onPointerUp={finishProductSwipe}
+                      onPointerCancel={() => {
+                        productSwipeStart.current = null;
+                      }}
+                      style={{
+                        backgroundImage: `url("${selectedProduct.media[activeMediaIndex]?.url ?? selectedProduct.image}")`,
+                      }}
+                    />
+                  )}
+                  {selectedProduct.media.length > 1 && (
+                    <>
+                      <button
+                        className="product-gallery-arrow is-previous"
+                        type="button"
+                        aria-label="Previous product photo"
+                        onClick={() => changeProductMedia(-1)}
+                      >
+                        <Icon name="arrow" size={18} />
+                      </button>
+                      <button
+                        className="product-gallery-arrow is-next"
+                        type="button"
+                        aria-label="Next product photo"
+                        onClick={() => changeProductMedia(1)}
+                      >
+                        <Icon name="arrow" size={18} />
+                      </button>
+                      <span className="product-gallery-count" aria-live="polite">
+                        {activeMediaIndex + 1} / {selectedProduct.media.length}
+                      </span>
+                    </>
+                  )}
+                </div>
                 {selectedProduct.media.length > 1 && (
                   <div className="product-media-thumbnails" aria-label="Product photos and videos">
                     {selectedProduct.media.map((media, index) => (
