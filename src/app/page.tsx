@@ -368,6 +368,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  const [productZoom, setProductZoom] = useState(1);
   const productSwipeStart = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const [showProcess, setShowProcess] = useState(false);
   const t = words[language];
@@ -438,6 +439,7 @@ export default function Home() {
     setSelectedProduct(product);
     setProductQuantity(1);
     setActiveMediaIndex(0);
+    setProductZoom(1);
     productSwipeStart.current = null;
     setModal("product");
   }
@@ -472,6 +474,7 @@ export default function Home() {
     setActiveMediaIndex((current) =>
       (current + (deltaX < 0 ? 1 : mediaCount - 1)) % mediaCount,
     );
+    setProductZoom(1);
   }
 
   function changeProductMedia(direction: -1 | 1) {
@@ -480,6 +483,13 @@ export default function Home() {
       const count = selectedProduct.media.length;
       return (current + direction + count) % count;
     });
+    setProductZoom(1);
+  }
+
+  function adjustProductZoom(direction: -1 | 1) {
+    setProductZoom((current) =>
+      Math.min(3, Math.max(1, Math.round((current + direction * 0.25) * 100) / 100)),
+    );
   }
 
   function openPayment(product: Product, quantity = 1) {
@@ -953,6 +963,7 @@ export default function Home() {
                       }}
                       style={{
                         backgroundImage: `url("${selectedProduct.media[activeMediaIndex]?.url ?? selectedProduct.image}")`,
+                        transform: `scale(${productZoom})`,
                       }}
                     />
                   )}
@@ -979,6 +990,27 @@ export default function Home() {
                       </span>
                     </>
                   )}
+                  {selectedProduct.media[activeMediaIndex]?.type !== "video" && (
+                    <div className="product-gallery-zoom" aria-label="Product photo zoom controls">
+                      <button
+                        type="button"
+                        aria-label="Zoom out"
+                        onClick={() => adjustProductZoom(-1)}
+                        disabled={productZoom <= 1}
+                      >
+                        −
+                      </button>
+                      <span aria-live="polite">{Math.round(productZoom * 100)}%</span>
+                      <button
+                        type="button"
+                        aria-label="Zoom in"
+                        onClick={() => adjustProductZoom(1)}
+                        disabled={productZoom >= 3}
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
                 </div>
                 {selectedProduct.media.length > 1 && (
                   <div className="product-media-thumbnails" aria-label="Product photos and videos">
@@ -989,7 +1021,10 @@ export default function Home() {
                         className={index === activeMediaIndex ? "active" : ""}
                         aria-label={`View product ${media.type} ${index + 1}`}
                         aria-pressed={index === activeMediaIndex}
-                        onClick={() => setActiveMediaIndex(index)}
+                        onClick={() => {
+                          setActiveMediaIndex(index);
+                          setProductZoom(1);
+                        }}
                       >
                         {media.type === "video" ? (
                           <span>Video</span>

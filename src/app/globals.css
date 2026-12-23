@@ -2506,6 +2506,7 @@ button {
   flex: 1 1 auto;
   min-height: 390px;
   display: flex;
+  overflow: hidden;
 }
 
 .product-modal-image {
@@ -2517,6 +2518,8 @@ button {
   background-size: contain;
   background-repeat: no-repeat;
   touch-action: pan-y;
+  transform-origin: center;
+  transition: transform .2s ease;
 }
 
 .product-gallery-arrow {
@@ -2533,8 +2536,16 @@ button {
   background: rgba(255, 255, 255, .96);
   box-shadow: 0 4px 14px rgba(23, 33, 61, .16);
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
   transform: translateY(-50%);
-  transition: color .18s ease, background .18s ease, box-shadow .18s ease;
+  transition: color .18s ease, background .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+.product-gallery-stage:hover .product-gallery-arrow,
+.product-gallery-arrow:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .product-gallery-arrow:hover {
@@ -2573,6 +2584,61 @@ button {
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
+}
+
+.product-gallery-zoom {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 1;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  border: 1px solid rgba(28, 49, 85, .1);
+  border-radius: 999px;
+  color: #243552;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 3px 10px rgba(23, 33, 61, .12);
+}
+
+.product-gallery-zoom button {
+  width: 30px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #1c3155;
+  background: transparent;
+  font: inherit;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.product-gallery-zoom button:hover:not(:disabled) {
+  color: #fff;
+  background: var(--blue);
+}
+
+.product-gallery-zoom button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.product-gallery-zoom button:disabled {
+  color: #a0a9b8;
+  cursor: not-allowed;
+}
+
+.product-gallery-zoom > span {
+  min-width: 42px;
+  color: #34425e;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
 }
 
 .product-modal-video {
@@ -2739,6 +2805,13 @@ button {
 
   .product-grid {
     gap: 28px 16px;
+  }
+}
+
+@media (hover: none) {
+  .product-gallery-arrow {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
